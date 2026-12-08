@@ -22,7 +22,19 @@
   });
 
   var bounds = [[b.min_y, b.min_x], [b.max_y, b.max_x]];
+
+  // The furthest you can zoom out is the zoom where the whole campus
+  // just fits, so the map never shrinks into a little dot.
+  function wholeCampusZoom() {
+    return map.getBoundsZoom(bounds, false, [10, 10]);
+  }
+
+  map.setMinZoom(wholeCampusZoom());
   map.fitBounds(bounds, { padding: [6, 6] });
+
+  window.addEventListener("resize", function () {
+    map.setMinZoom(wholeCampusZoom());
+  });
 
   // The campus is drawn, not photographed: the ground, then the campus
   // edge, then the roads, the buildings and the lots on top of it.
