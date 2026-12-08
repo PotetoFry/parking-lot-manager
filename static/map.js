@@ -69,20 +69,89 @@
     }).addTo(map);
   }
 
-  data.roads.forEach(function (road) {
+  // The roads arrive as short pieces that start and stop at the junctions.
+  // Two pieces that carry on in the same direction are glued back together,
+  // so one road is drawn as one line and has no bump in the middle of it.
+  function roadKey(point) {
+    return point[0].toFixed(1) + "," + point[1].toFixed(1);
+  }
+
+  function carriesOn(before, joint, after) {
+    var ax = joint[0] - before[0];
+    var ay = joint[1] - before[1];
+    var bx = after[0] - joint[0];
+    var by = after[1] - joint[1];
+    var la = Math.sqrt(ax * ax + ay * ay);
+    var lb = Math.sqrt(bx * bx + by * by);
+    if (la === 0 || lb === 0) {
+      return false;
+    }
+    // 1 is dead straight, 0 is a right angle
+    return (ax * bx + ay * by) / (la * lb) > 0.72;
+  }
+
+  function joinRoads(roads) {
+    var lines = roads.map(function (road) {
+      return road.slice();
+    });
+
+    var joined = true;
+    while (joined) {
+      joined = false;
+
+      for (var i = 0; i < lines.length; i++) {
+        var last = lines[i][lines[i].length - 1];
+
+        for (var j = 0; j < lines.length; j++) {
+          if (i === j) {
+            continue;
+          }
+          if (roadKey(lines[j][0]) !== roadKey(last)) {
+            continue;
+          }
+          if (lines[i].length < 2 || lines[j].length < 2) {
+            continue;
+          }
+          if (!carriesOn(lines[i][lines[i].length - 2], last, lines[j][1])) {
+            continue;
+          }
+
+          lines[i] = lines[i].concat(lines[j].slice(1));
+          lines.splice(j, 1);
+          joined = true;
+          break;
+        }
+
+        if (joined) {
+          break;
+        }
+      }
+    }
+
+    return lines;
+  }
+
+  var roadLines = joinRoads(data.roads).map(function (road) {
     var line = [];
     road.forEach(function (point) {
       line.push([point[1], point[0]]);
     });
+    return line;
+  });
 
-    // a grey edge under a white road, so the road stands out on the grass
+  // Every grey edge goes down first, then every white road on top of it.
+  // Drawn one road at a time, the grey edge of the next road would cut
+  // across the white of the one before it and the roads would look chopped.
+  roadLines.forEach(function (line) {
     L.polyline(line, {
       color: "#d6d2c6",
       weight: 11,
       lineCap: "round",
       lineJoin: "round"
     }).addTo(map);
+  });
 
+  roadLines.forEach(function (line) {
     L.polyline(line, {
       color: "#ffffff",
       weight: 8,
