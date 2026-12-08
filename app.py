@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from campus import (BOUNDARY, BOUNDS, BUILDINGS, CAMPUS_LOTS, CENTER, GATE, ONE_WAY_ROADS,
+from campus import (BOUNDARY, BOUNDS, BUILDINGS, CAMPUS_LOTS, CENTER, GATE, GATE_OUT, ONE_WAY_ROADS,
                     LOT_LABELS, RIVER, ROADS, ROAD_POINTS, SHOPS)
 from parking import ParkingSystem, VEHICLE_TYPES, compute_fee
 from test_cases import run_all
@@ -292,6 +292,7 @@ def build_map(selected_lot="", path=None):
         )
 
     gate_x, gate_y = map_point(GATE["lat"], GATE["lon"])
+    out_x, out_y = map_point(GATE_OUT["lat"], GATE_OUT["lon"])
     shops = []
     for shop in SHOPS:
         x, y = map_point(shop["lat"], shop["lon"])
@@ -328,6 +329,7 @@ def build_map(selected_lot="", path=None):
         "lots": lots,
         "buildings": buildings,
         "gate": {"x": gate_x, "y": gate_y, "name": GATE["name"]},
+        "gate_out": {"x": out_x, "y": out_y, "name": GATE_OUT["name"]},
         "shops": shops,
         "roads": roads,
         "oneway": oneway,

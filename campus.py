@@ -527,6 +527,8 @@ BUILDINGS = [
 # Gate 1 is the main gate at the bottom of the campus.
 GATE = {"name": "Gate 1 (Main Gate)",
         "lat": 14.196215, "lon": 120.880396}
+GATE_OUT = {"name": "Gate 2 (Exit Gate)",
+        "lat": 14.198038, "lon": 120.879495}
 
 # Landmark people use to find the mall lot.
 SHOPS = [

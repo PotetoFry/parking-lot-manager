@@ -265,6 +265,21 @@
     className: "building-tip"
   });
 
+  // The only way out for vehicles, at the corner by the chapel.
+  if (data.gate_out) {
+    L.circleMarker([data.gate_out.y, data.gate_out.x], {
+      radius: 6,
+      color: "#8a4b1f",
+      fillColor: "#b4671f",
+      fillOpacity: 1
+    }).addTo(map).bindTooltip(data.gate_out.name, {
+      permanent: true,
+      direction: "top",
+      offset: [0, -8],
+      className: "building-tip"
+    });
+  }
+
   // Shops used as landmarks (the mall lot is the one beside the 7-Eleven)
   data.shops.forEach(function (shop) {
     L.circleMarker([shop.y, shop.x], {
