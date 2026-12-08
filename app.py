@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from campus import (BOUNDARY, BOUNDS, BUILDINGS, CAMPUS_LOTS, CENTER, GATE,
+from campus import (BOUNDARY, BOUNDS, BUILDINGS, CAMPUS_LOTS, CENTER, GATE, ONE_WAY_ROADS,
                     LOT_LABELS, RIVER, ROADS, ROAD_POINTS, SHOPS)
 from parking import ParkingSystem, VEHICLE_TYPES, compute_fee
 from test_cases import run_all
@@ -310,6 +310,14 @@ def build_map(selected_lot="", path=None):
     for x, y in RIVER:
         river.append([x, y])
 
+    # Streets you may only drive one way, in the direction the points go.
+    oneway = []
+    for road in ONE_WAY_ROADS:
+        line = []
+        for x, y in road:
+            line.append([x, y])
+        oneway.append(line)
+
     # The edge of the campus, so the grounds have a real shape.
     boundary = []
     for x, y in BOUNDARY:
@@ -322,6 +330,7 @@ def build_map(selected_lot="", path=None):
         "gate": {"x": gate_x, "y": gate_y, "name": GATE["name"]},
         "shops": shops,
         "roads": roads,
+        "oneway": oneway,
         "river": river,
         "boundary": boundary,
         "path": path,

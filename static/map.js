@@ -160,6 +160,54 @@
     }).addTo(map);
   });
 
+  // Little arrows along the one-way streets so you can see which way
+  // traffic is allowed to go.
+  var arrowSvg = '<svg width="14" height="14" viewBox="0 0 14 14">' +
+    '<path d="M2.5 7 H11 M7.5 3.5 L11 7 L7.5 10.5" fill="none" ' +
+    'stroke="#6d7369" stroke-width="2" stroke-linecap="round" ' +
+    'stroke-linejoin="round"/></svg>';
+
+  (data.oneway || []).forEach(function (road) {
+    var pts = road.map(function (point) {
+      return [point[1], point[0]];
+    });
+    var spacing = 55;              // meters between arrows
+    var carried = spacing * 0.55;  // so the first arrow is not on the corner
+
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i];
+      var b = pts[i + 1];
+      // a and b are [y, x], so index 0 is the north-south step.
+      var dy = b[0] - a[0];
+      var dx = b[1] - a[1];
+      var len = Math.sqrt(dx * dx + dy * dy);
+      if (len < 0.001) {
+        continue;
+      }
+
+      while (carried <= len) {
+        var t = carried / len;
+        // Screen y runs the other way, so the angle is negated.
+        var angle = Math.atan2(-dy, dx) * 180 / Math.PI;
+
+        L.marker([a[0] + dy * t, a[1] + dx * t], {
+          interactive: false,
+          icon: L.divIcon({
+            className: "",
+            html: '<div style="transform: rotate(' + angle.toFixed(1) + 'deg)">' +
+                  arrowSvg + "</div>",
+            iconSize: [14, 14],
+            iconAnchor: [7, 7]
+          })
+        }).addTo(map);
+
+        carried += spacing;
+      }
+
+      carried -= len;
+    }
+  });
+
   // A rectangle around a point, given its size in meters.
   function rect(x, y, width, height) {
     return [[y - height / 2, x - width / 2], [y + height / 2, x + width / 2]];
