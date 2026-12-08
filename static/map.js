@@ -481,7 +481,7 @@
     lotAreas[lot.id] = area;
 
     // A page opened with ?lot= already chosen shows that lot straight away.
-    if (lot.selected) {
+    if (lot.selected && data.open_panel) {
       showPanel(lot);
     }
   });

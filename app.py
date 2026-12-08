@@ -14,8 +14,7 @@ import os
 import time
 from datetime import datetime, timedelta, timezone
 
-from flask import Flask, flash, redirect, render_template, request, session, url_for
-from werkzeug.security import check_password_hash, generate_password_hash
+from flask import Flask, flash, redirect, render_template, request, url_for
 
 from campus import (BOUNDARY, BOUNDS, BUILDINGS, CAMPUS_LOTS, CENTER, GATE, GATE_OUT, ONE_WAY_ROADS,
                     LOT_LABELS, RIVER, ROADS, ROAD_POINTS, SHOPS)
@@ -31,7 +30,6 @@ app.config["FEEDBACK_URL"] = os.environ.get("FEEDBACK_URL", "")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "data.json")
-USERS_FILE = os.path.join(BASE_DIR, "users.json")
 
 system = ParkingSystem(DATA_FILE)
 if len(system.lots) == 0:
@@ -121,104 +119,6 @@ app.add_template_filter(format_fee, "fee")
 
 
 # ---------------------------------------------------------------------
-# Accounts (stored in users.json, passwords are hashed)
-# ---------------------------------------------------------------------
-def load_users():
-    if not os.path.exists(USERS_FILE):
-        users = [
-            {
-                "username": "student",
-                "name": "Student Driver",
-                "role": "student",
-                "password": generate_password_hash("student123"),
-            },
-            {
-                "username": "owner",
-                "name": "Lot Owner",
-                "role": "owner",
-                "password": generate_password_hash("owner123"),
-            },
-        ]
-        save_users(users)
-        return users
-
-    handle = open(USERS_FILE, "r")
-    try:
-        users = json.load(handle)
-    except ValueError:
-        users = []
-    finally:
-        handle.close()
-
-    return users
-
-
-def save_users(users):
-    handle = open(USERS_FILE, "w")
-    try:
-        json.dump(users, handle, indent=2)
-    finally:
-        handle.close()
-
-
-def find_user(username):
-    for user in load_users():
-        if user["username"] == username:
-            return user
-    return None
-
-
-def create_student(name, username, password):
-    username = username.strip().lower()
-
-    if len(username) < 3 or len(username) > 20:
-        return "Username must be 3 to 20 characters"
-    for ch in username:
-        if not (ch.isalnum() or ch == "_" or ch == "-"):
-            return "Username can only use letters, numbers, _ and -"
-    if len(password) < 6:
-        return "Password must be at least 6 characters"
-    if find_user(username) is not None:
-        return "That username is already taken"
-
-    users = load_users()
-    users.append(
-        {
-            "username": username,
-            "name": name.strip()[:40],
-            "role": "student",
-            "password": generate_password_hash(password),
-        }
-    )
-    save_users(users)
-    return None
-
-
-def logged_in():
-    return "username" in session
-
-
-def is_owner():
-    return session.get("role") == "owner"
-
-
-@app.before_request
-def require_login():
-    if request.endpoint in ("login_page", "register_page", "guest_login", "static"):
-        return None
-    if not logged_in():
-        return redirect(url_for("login_page"))
-    return None
-
-
-def owner_only():
-    if not is_owner():
-        flash("That page is for the lot owner account.", "err")
-        return False
-    return True
-
-
-# ---------------------------------------------------------------------
 # Map drawing data (the SVG is in templates/_map.html)
 # ---------------------------------------------------------------------
 def map_point(lat, lon):
@@ -228,7 +128,7 @@ def map_point(lat, lon):
     return round(x, 1), round(y, 1)
 
 
-def build_map(selected_lot="", path=None):
+def build_map(selected_lot="", path=None, open_panel=False):
     if path is None:
         path = []
 
@@ -337,6 +237,7 @@ def build_map(selected_lot="", path=None):
         "boundary": boundary,
         "path": path,
         "path_points": path_points,
+        "open_panel": open_panel,
         "bounds": dict(BOUNDS),
     }
 
@@ -358,78 +259,6 @@ def vehicles_in_lot(lot_id):
 
     return result
 
-
-# ---------------------------------------------------------------------
-# Login / register / logout
-# ---------------------------------------------------------------------
-@app.route("/login", methods=["GET", "POST"])
-def login_page():
-    if logged_in():
-        return redirect(url_for("map_page"))
-
-    if request.method == "POST":
-        username = request.form.get("username", "").strip().lower()
-        password = request.form.get("password", "")
-        user = find_user(username)
-
-        if user is None or not check_password_hash(user["password"], password):
-            flash("Wrong username or password.", "err")
-        else:
-            session["username"] = user["username"]
-            session["name"] = user["name"]
-            session["role"] = user["role"]
-            flash("Welcome, " + user["name"] + ".", "ok")
-            return redirect(url_for("map_page"))
-
-    return render_template("login.html")
-
-
-@app.route("/guest")
-def guest_login():
-    if logged_in():
-        return redirect(url_for("map_page"))
-
-    # A guest can look around the map without making an account.
-    session["username"] = "guest"
-    session["name"] = "Guest"
-    session["role"] = "guest"
-    flash("You are browsing as a guest.", "ok")
-    return redirect(url_for("map_page"))
-
-
-@app.route("/register", methods=["GET", "POST"])
-def register_page():
-    if logged_in():
-        return redirect(url_for("map_page"))
-
-    if request.method == "POST":
-        name = request.form.get("name", "")
-        username = request.form.get("username", "")
-        password = request.form.get("password", "")
-        confirm = request.form.get("confirm", "")
-
-        if name.strip() == "":
-            flash("Please enter your name.", "err")
-        elif password != confirm:
-            flash("The two passwords do not match.", "err")
-        else:
-            error = create_student(name, username, password)
-            if error is None:
-                session["username"] = username.strip().lower()
-                session["name"] = name.strip()[:40]
-                session["role"] = "student"
-                flash("Account created. Welcome!", "ok")
-                return redirect(url_for("map_page"))
-            flash(error, "err")
-
-    return render_template("register.html")
-
-
-@app.route("/logout")
-def logout():
-    session.clear()
-    flash("You have been logged out.", "ok")
-    return redirect(url_for("login_page"))
 
 
 # ---------------------------------------------------------------------
@@ -453,7 +282,7 @@ def map_page():
 
     return render_template(
         "map.html",
-        map_data=build_map(selected),
+        map_data=build_map(selected, open_panel=(selected != "")),
         stats=system.stats(),
         lot_info=lot_info,
         log=system.log[-6:],
@@ -560,13 +389,8 @@ def nearest_page():
     result = None
     error = None
 
-    free_lots = []
-    for lot in system.lots:
-        if vehicle_type in lot.allows and lot.free_count() > 0:
-            free_lots.append({"lot": lot, "distance": None})
-
     if start != "":
-        result, error = system.nearest(start, vehicle_type)
+        result, error = system.nearest(start, vehicle_type, skip_start=True)
         if error is not None:
             flash(error, "err")
 
@@ -592,52 +416,13 @@ def nearest_page():
         types=VEHICLE_TYPES,
         result=result,
         path_names=path_names,
-        free_lots=free_lots,
         map_data=build_map(selected, path),
     )
 
 
-@app.route("/route")
-def route_page():
-    start = request.args.get("from", "")
-    end = request.args.get("to", "")
-
-    result = None
-    path = []
-    path_names = []
-
-    if start != "" and end != "":
-        if system.get_lot(start) is None or system.get_lot(end) is None:
-            flash("Pick two lots from the list.", "err")
-        elif start == end:
-            flash("Pick two different lots.", "err")
-        else:
-            result = system.graph.route(start, end)
-            if result is None:
-                flash("No road connects those two lots.", "err")
-            else:
-                path = result["path"]
-                for lot_id in path:
-                    lot = system.get_lot(lot_id)
-                    if lot is not None:
-                        path_names.append(lot.name)
-
-    return render_template(
-        "route.html",
-        lots=system.lots,
-        start=start,
-        end=end,
-        result=result,
-        path_names=path_names,
-        map_data=build_map(end, path),
-    )
-
 
 @app.route("/reports")
 def reports_page():
-    if not owner_only():
-        return redirect(url_for("map_page"))
-
     sort_key = request.args.get("key", "entry")
     if sort_key != "duration":
         sort_key = "entry"
@@ -663,16 +448,11 @@ def reports_page():
 
 @app.route("/admin")
 def admin_page():
-    if not owner_only():
-        return redirect(url_for("map_page"))
     return render_template("admin.html", lots=system.lots, types=VEHICLE_TYPES)
 
 
 @app.route("/admin/add-lot", methods=["POST"])
 def admin_add_lot():
-    if not owner_only():
-        return redirect(url_for("map_page"))
-
     allows = request.form.getlist("allows")
     if len(allows) == 0:
         allows = list(VEHICLE_TYPES)
@@ -697,9 +477,6 @@ def admin_add_lot():
 
 @app.route("/admin/add-road", methods=["POST"])
 def admin_add_road():
-    if not owner_only():
-        return redirect(url_for("map_page"))
-
     error = system.add_road(
         request.form.get("lot_a", ""),
         request.form.get("lot_b", ""),
@@ -716,9 +493,6 @@ def admin_add_road():
 
 @app.route("/admin/rates", methods=["POST"])
 def admin_rates():
-    if not owner_only():
-        return redirect(url_for("map_page"))
-
     lot_id = request.form.get("lot_id", "")
     rates = {}
     for vehicle_type in VEHICLE_TYPES:
@@ -736,9 +510,6 @@ def admin_rates():
 
 @app.route("/admin/clear", methods=["POST"])
 def admin_clear():
-    if not owner_only():
-        return redirect(url_for("map_page"))
-
     system.clear_vehicles()
     flash("All vehicles were removed.", "ok")
     return redirect(url_for("admin_page"))
@@ -746,9 +517,6 @@ def admin_clear():
 
 @app.route("/admin/reset", methods=["POST"])
 def admin_reset():
-    if not owner_only():
-        return redirect(url_for("map_page"))
-
     system.reset()
     flash("Demo data restored.", "ok")
     return redirect(url_for("admin_page"))
@@ -756,9 +524,6 @@ def admin_reset():
 
 @app.route("/structures")
 def structures_page():
-    if not owner_only():
-        return redirect(url_for("map_page"))
-
     adjacency = []
     for lot in system.lots:
         neighbors = system.graph.neighbors(lot.lot_id)
@@ -780,16 +545,11 @@ def structures_page():
 
 @app.route("/trace")
 def trace_page():
-    if not owner_only():
-        return redirect(url_for("map_page"))
     return render_template("trace.html", steps=run_trace())
 
 
 @app.route("/tests")
 def tests_page():
-    if not owner_only():
-        return redirect(url_for("map_page"))
-
     results = None
     passed = 0
 

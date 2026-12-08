@@ -269,12 +269,14 @@ class Graph:
                     result.append((pair[0], pair[1], distance))
         return result
 
-    def dijkstra(self, start, lots, vehicle_type=None):
+    def dijkstra(self, start, lots, vehicle_type=None, skip_start=False):
         """Find the nearest lot that still has a free slot.
 
         If vehicle_type is given, lots that do not accept that type are
-        skipped. Returns a dict with lot_id, path and distance, or None
-        if every reachable lot is full or not allowed.
+        skipped. If skip_start is True the lot the driver is already in is
+        not offered back to them, so the answer is a lot with a real route
+        to it. Returns a dict with lot_id, path and distance, or None if
+        every reachable lot is full or not allowed.
         """
         if start not in self.adj:
             return None
@@ -300,6 +302,8 @@ class Graph:
             # stop at the first lot with a free slot
             lot = lots[lot_id]
             allowed = vehicle_type is None or vehicle_type in lot.allows
+            if skip_start and lot_id == start:
+                allowed = False
             if lot.free_count() > 0 and allowed:
                 path = []
                 node = lot_id
@@ -849,7 +853,7 @@ class ParkingSystem:
         return self.vehicles.get(plate)
 
     # -- FR-6: nearest lot ---------------------------------------------
-    def nearest(self, start, vehicle_type=None):
+    def nearest(self, start, vehicle_type=None, skip_start=False):
         if self.get_lot(start) is None:
             return None, "Unknown lot"
 
@@ -857,7 +861,7 @@ class ParkingSystem:
         for lot in self.lots:
             lots_by_id[lot.lot_id] = lot
 
-        result = self.graph.dijkstra(start, lots_by_id, vehicle_type)
+        result = self.graph.dijkstra(start, lots_by_id, vehicle_type, skip_start)
         if result is None:
             return None, "No lot with free space"
 

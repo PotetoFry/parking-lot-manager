@@ -544,6 +544,8 @@ footer {
 /* ---------- campus map ---------- */
 .map-wrap {
   position: relative;
+  overflow: hidden;
+  border-radius: 6px;
 }
 
 #campus-map {
@@ -903,7 +905,7 @@ footer {
   letter-spacing: 0.05em;
 }
 
-.userbar .logout {
+.userbar .pill {
   color: #dce8e0;
   text-decoration: none;
   border: 1px solid #7fa891;
@@ -911,8 +913,15 @@ footer {
   padding: 4px 8px;
 }
 
-.userbar .logout:hover {
+.userbar .pill:hover {
   background: #2b5340;
+}
+
+.userbar .pill.active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #1f3d2e;
+  font-weight: bold;
 }
 
 /* ---------- checkboxes ---------- */

@@ -14,7 +14,8 @@
 <p class="muted">
   Pick where you are coming from. The system walks the campus roads with
   Dijkstra's algorithm and stops at the first lot with a free slot that accepts
-  your vehicle.
+  your vehicle, then draws that route on the map. The lot you start in is
+  skipped, so the answer always comes with a route to drive.
 </p>
 
 <div class="card">
@@ -59,30 +60,6 @@
     </p>
   </div>
 {% endif %}
-
-<div class="card">
-  <h2>Lots open to {{ vehicle_type }}s</h2>
-  {% if free_lots %}
-    <table class="table">
-      <tr>
-        <th>Lot</th>
-        <th>Free slots</th>
-        <th>Rate</th>
-        <th>Accepts</th>
-      </tr>
-      {% for item in free_lots %}
-        <tr>
-          <td><a href="{{ url_for('map_page', lot=item.lot.lot_id) }}">{{ item.lot.name }}</a></td>
-          <td>{{ item.lot.free_count() }} / {{ item.lot.capacity }}</td>
-          <td>{{ item.lot.rates[vehicle_type]|fee }}{% if item.lot.rates[vehicle_type] > 0 %} / hour{% endif %}</td>
-          <td>{{ item.lot.allows|join(", ") }}</td>
-        </tr>
-      {% endfor %}
-    </table>
-  {% else %}
-    <p class="muted">No lot currently has a free slot for a {{ vehicle_type }}.</p>
-  {% endif %}
-</div>
 
 <div class="card">
   {% include "_map.html" %}

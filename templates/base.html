@@ -19,33 +19,18 @@
       </div>
     </div>
 
-    {% if session.username %}
     <div class="nav">
       <a href="{{ url_for('map_page') }}" class="{% if request.endpoint == 'map_page' %}active{% endif %}">Map</a>
       <a href="{{ url_for('nearest_page') }}" class="{% if request.endpoint == 'nearest_page' %}active{% endif %}">Find parking</a>
-      <a href="{{ url_for('route_page') }}" class="{% if request.endpoint == 'route_page' %}active{% endif %}">Route</a>
-      <a href="{{ url_for('gate_page') }}" class="{% if request.endpoint == 'gate_page' %}active{% endif %}">Gate</a>
       <a href="{{ url_for('search_page') }}" class="{% if request.endpoint == 'search_page' %}active{% endif %}">Search</a>
-
-      {% if session.role == 'owner' %}
-        <a href="{{ url_for('reports_page') }}" class="{% if request.endpoint == 'reports_page' %}active{% endif %}">Reports</a>
-        <a href="{{ url_for('admin_page') }}" class="{% if request.endpoint == 'admin_page' %}active{% endif %}">Admin</a>
-        <a href="{{ url_for('structures_page') }}" class="{% if request.endpoint == 'structures_page' %}active{% endif %}">Structures</a>
-        <a href="{{ url_for('trace_page') }}" class="{% if request.endpoint == 'trace_page' %}active{% endif %}">Trace</a>
-        <a href="{{ url_for('tests_page') }}" class="{% if request.endpoint == 'tests_page' %}active{% endif %}">Tests</a>
-      {% endif %}
-
-      {% if config['FEEDBACK_URL'] %}
-        <a href="{{ config['FEEDBACK_URL'] }}" target="_blank" rel="noopener" class="feedback">Feedback</a>
-      {% endif %}
     </div>
 
     <div class="userbar">
-      <span class="who">{{ session.name }}</span>
-      <span class="role">{{ session.role }}</span>
-      <a href="{{ url_for('logout') }}" class="logout">Log out</a>
+      {% if config['FEEDBACK_URL'] %}
+        <a href="{{ config['FEEDBACK_URL'] }}" target="_blank" rel="noopener" class="pill">Feedback</a>
+      {% endif %}
+      <a href="{{ url_for('gate_page') }}" class="pill {% if request.endpoint == 'gate_page' %}active{% endif %}">Gate</a>
     </div>
-    {% endif %}
   </div>
 </div>
 
