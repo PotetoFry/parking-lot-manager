@@ -23,8 +23,8 @@ import time
 
 from campus import CAMPUS_LOTS, ROAD_PATHS
 
-VEHICLE_TYPES = ["Car", "Motorcycle", "Van"]
-DEFAULT_RATES = {"Car": 20, "Motorcycle": 10, "Van": 30}
+VEHICLE_TYPES = ["Car", "Motorcycle"]
+DEFAULT_RATES = {"Car": 20, "Motorcycle": 10}
 
 FREE = 0
 TAKEN = 1

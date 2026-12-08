@@ -232,6 +232,151 @@
     return ring;
   }
 
+  // ---------- the lot side panel ----------
+  // Clicking a lot fills this panel instead of popping a small bubble on the
+  // map, so the whole lot fits in one place: how full it is, every slot, the
+  // rates, and the link to the lot page.
+  var panel = document.getElementById("lot-panel");
+  var panelBody = document.getElementById("lot-panel-body");
+  var panelClose = document.getElementById("lot-panel-close");
+  var openLot = null;
+
+  // These three are kept so the 15 second refresh can update the panel in
+  // place without rebuilding it and throwing away the scroll position.
+  var panelCount = null;
+  var panelFill = null;
+  var panelChips = null;
+
+  function closePanel() {
+    if (panel === null) {
+      return;
+    }
+    panel.classList.remove("open");
+    panel.setAttribute("aria-hidden", "true");
+    openLot = null;
+  }
+
+  function slotChip(number, taken) {
+    var chip = document.createElement("span");
+    chip.className = "slot-chip " + (taken ? "taken" : "free");
+    chip.textContent = number;
+    return chip;
+  }
+
+  function smallHeading(text) {
+    var heading = document.createElement("h3");
+    heading.className = "lot-panel-heading";
+    heading.textContent = text;
+    return heading;
+  }
+
+  function showPanel(lot) {
+    if (panel === null || panelBody === null) {
+      return;
+    }
+
+    openLot = lot;
+    panelBody.innerHTML = "";
+
+    var title = document.createElement("h2");
+    title.className = "lot-panel-title";
+    title.textContent = lot.name;
+    panelBody.appendChild(title);
+
+    var kind = document.createElement("p");
+    kind.className = "lot-panel-kind";
+    kind.textContent = (lot.paid ? "Paid parking" : "Free parking") + " \u00b7 " + lot.allows;
+    panelBody.appendChild(kind);
+
+    panelCount = document.createElement("p");
+    panelCount.className = "lot-panel-count";
+    panelBody.appendChild(panelCount);
+
+    var bar = document.createElement("div");
+    bar.className = "lot-bar";
+    panelFill = document.createElement("div");
+    panelFill.className = "lot-bar-fill";
+    bar.appendChild(panelFill);
+    panelBody.appendChild(bar);
+
+    panelBody.appendChild(smallHeading("Slots"));
+
+    panelChips = document.createElement("div");
+    panelChips.className = "slot-grid";
+    panelBody.appendChild(panelChips);
+
+    panelBody.appendChild(smallHeading("Rates"));
+
+    var table = document.createElement("table");
+    table.className = "table";
+    var head = document.createElement("tr");
+    ["Vehicle", "Per hour"].forEach(function (text) {
+      var cell = document.createElement("th");
+      cell.textContent = text;
+      head.appendChild(cell);
+    });
+    table.appendChild(head);
+
+    Object.keys(lot.rates || {}).forEach(function (type) {
+      var row = document.createElement("tr");
+      var name = document.createElement("td");
+      name.textContent = type;
+      var price = document.createElement("td");
+      price.textContent = lot.rates[type] > 0 ? "PHP " + lot.rates[type] : "Free";
+      row.appendChild(name);
+      row.appendChild(price);
+      table.appendChild(row);
+    });
+    panelBody.appendChild(table);
+
+    var link = document.createElement("a");
+    link.className = "btn lot-panel-link";
+    link.href = lot.url;
+    link.textContent = "Open full details";
+    panelBody.appendChild(link);
+
+    drawPanel();
+    panel.classList.add("open");
+    panel.setAttribute("aria-hidden", "false");
+  }
+
+  // The parts that change while the page is open.
+  function drawPanel() {
+    if (openLot === null || panelCount === null) {
+      return;
+    }
+
+    panelCount.innerHTML = "";
+    var big = document.createElement("strong");
+    big.textContent = openLot.free;
+    panelCount.appendChild(big);
+    panelCount.appendChild(
+      document.createTextNode(" of " + openLot.capacity + " slots free")
+    );
+
+    panelFill.style.width =
+      (openLot.capacity ? Math.round(openLot.free * 100 / openLot.capacity) : 0) + "%";
+    panelFill.style.background = lotColor(openLot.free, openLot.capacity);
+
+    panelChips.innerHTML = "";
+    (openLot.status || []).forEach(function (value, index) {
+      panelChips.appendChild(slotChip(index + 1, value === 1));
+    });
+  }
+
+  if (panelClose !== null) {
+    panelClose.addEventListener("click", closePanel);
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      closePanel();
+    }
+  });
+
+  // Clicking the empty map puts the panel away again.
+  map.on("click", closePanel);
+
   // Buildings. The picture already shows them, so the shape is only a light
   // wash on top, which makes them easy to pick out. The main ones also get
   // their name printed in the middle.
@@ -321,20 +466,24 @@
       })
     }).addTo(map);
 
-    shape.bindPopup(
-      "<strong>" + lot.name + "</strong><br>" +
-      lot.free + " of " + lot.capacity + " free<br>" +
-      (lot.paid ? "PHP " + lot.rate + " per hour" : "Free parking") + "<br>" +
-      lot.allows + "<br>" +
-      '<a href="' + lot.url + '">View lot details</a>'
-    );
+    // The tag and the painted area both open the side panel.
+    area.on("click", function (event) {
+      L.DomEvent.stopPropagation(event);
+      showPanel(lot);
+    });
 
-    area.on("click", function () {
-      shape.openPopup();
+    shape.on("click", function (event) {
+      L.DomEvent.stopPropagation(event);
+      showPanel(lot);
     });
 
     lotShapes[lot.id] = shape;
     lotAreas[lot.id] = area;
+
+    // A page opened with ?lot= already chosen shows that lot straight away.
+    if (lot.selected) {
+      showPanel(lot);
+    }
   });
 
   // The route Dijkstra returned, drawn along the roads
@@ -407,6 +556,13 @@
           var area = lotAreas[lot.id];
           if (area !== undefined) {
             area.setStyle({ color: color, fillColor: color });
+          }
+
+          // Keep the open panel in step with the lot it is showing.
+          if (openLot !== null && openLot.id === lot.id) {
+            openLot.free = lot.free;
+            openLot.status = lot.status;
+            drawPanel();
           }
         });
       })

@@ -1,5 +1,10 @@
 <div class="map-wrap">
   <div id="campus-map"></div>
+
+  <aside id="lot-panel" class="lot-panel" aria-hidden="true">
+    <button type="button" id="lot-panel-close" class="lot-panel-close" aria-label="Close">&times;</button>
+    <div id="lot-panel-body" class="lot-panel-body"></div>
+  </aside>
 </div>
 
 <script id="map-data" type="application/json">{{ map_data|tojson }}</script>

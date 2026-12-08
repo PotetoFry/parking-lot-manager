@@ -52,9 +52,9 @@ def tc01():
     system = demo_system()
     lot = system.get_lot("A")
 
-    passed = lot.free_count() == 3 and lot.status[1:] == [0, 0, 0] and len(lot.rates) == 3
+    passed = lot.free_count() == 3 and lot.status[1:] == [0, 0, 0] and len(lot.rates) == 2
 
-    expected = "Lot A: 3 free slots, all slots free, rates for 3 vehicle types"
+    expected = "Lot A: 3 free slots, all slots free, rates for 2 vehicle types"
     actual = (
         "Lot A: " + str(lot.free_count()) + " free slots, status " + str(lot.status[1:])
         + ", rates for " + str(len(lot.rates)) + " types"

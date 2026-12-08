@@ -99,8 +99,6 @@ def format_fee(value):
 def vehicle_word(vehicle_type):
     if vehicle_type == "Motorcycle":
         return "Motorcycles"
-    if vehicle_type == "Van":
-        return "Vans"
     return "Cars"
 
 
@@ -250,6 +248,8 @@ def build_map(selected_lot="", path=None):
                 "label": LOT_LABELS.get(lot.lot_id, "top"),
                 "free": lot.free_count(),
                 "capacity": lot.capacity,
+                "status": lot.status[1:],
+                "rates": dict(lot.rates),
                 "allows": lot_allows_text(lot),
                 "rate": lot.rates.get("Car", 0),
                 "paid": lot.is_paid(),
@@ -683,7 +683,7 @@ def admin_add_lot():
         request.form.get("capacity", "0"),
         request.form.get("lat", "14.1979"),
         request.form.get("lon", "120.8809"),
-        {"Car": 0, "Motorcycle": 0, "Van": 0},
+        {"Car": 0, "Motorcycle": 0},
         allows,
     )
 
