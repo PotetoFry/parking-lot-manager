@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Parking Lot Manager{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-box">P</div>
+      <div>
+        <div class="logo-title">Parking Lot Manager</div>
+        <div class="logo-sub">CvSU Main Campus &middot; Indang</div>
+      </div>
+    </div>
+
+    {% if session.username %}
+    <div class="nav">
+      <a href="{{ url_for('map_page') }}" class="{% if request.endpoint == 'map_page' %}active{% endif %}">Map</a>
+      <a href="{{ url_for('nearest_page') }}" class="{% if request.endpoint == 'nearest_page' %}active{% endif %}">Find parking</a>
+      <a href="{{ url_for('route_page') }}" class="{% if request.endpoint == 'route_page' %}active{% endif %}">Route</a>
+      <a href="{{ url_for('gate_page') }}" class="{% if request.endpoint == 'gate_page' %}active{% endif %}">Gate</a>
+      <a href="{{ url_for('search_page') }}" class="{% if request.endpoint == 'search_page' %}active{% endif %}">Search</a>
+
+      {% if session.role == 'owner' %}
+        <a href="{{ url_for('reports_page') }}" class="{% if request.endpoint == 'reports_page' %}active{% endif %}">Reports</a>
+        <a href="{{ url_for('admin_page') }}" class="{% if request.endpoint == 'admin_page' %}active{% endif %}">Admin</a>
+        <a href="{{ url_for('structures_page') }}" class="{% if request.endpoint == 'structures_page' %}active{% endif %}">Structures</a>
+        <a href="{{ url_for('trace_page') }}" class="{% if request.endpoint == 'trace_page' %}active{% endif %}">Trace</a>
+        <a href="{{ url_for('tests_page') }}" class="{% if request.endpoint == 'tests_page' %}active{% endif %}">Tests</a>
+      {% endif %}
+
+      {% if config['FEEDBACK_URL'] %}
+        <a href="{{ config['FEEDBACK_URL'] }}" target="_blank" rel="noopener" class="feedback">Feedback</a>
+      {% endif %}
+    </div>
+
+    <div class="userbar">
+      <span class="who">{{ session.name }}</span>
+      <span class="role">{{ session.role }}</span>
+      <a href="{{ url_for('logout') }}" class="logout">Log out</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="messages">
+        {% for category, message in messages %}
+          <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  CPEN60 Final Project &middot; BSCpE 2-1 Group 4
+</footer>
+
+{% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='map.js') }}"></script>
+</body>
+</html>

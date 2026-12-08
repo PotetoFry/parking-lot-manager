@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Search - Parking Lot Manager{% endblock %}
+
+{% block content %}
+<h1>Find a vehicle</h1>
+
+<div class="card">
+  <form method="get" action="{{ url_for('search_page') }}" class="inline-form">
+    <input type="text" name="plate" value="{{ plate }}" placeholder="ABC 1234" maxlength="12">
+    <button type="submit" class="btn">Search plate</button>
+  </form>
+</div>
+
+{% if vehicle %}
+  <div class="card">
+    <h2>{{ vehicle.plate }}</h2>
+    <table class="table">
+      <tr><th>Vehicle type</th><td>{{ vehicle.vehicle_type }}</td></tr>
+      <tr><th>Lot</th><td>{{ vehicle.lot_id }}</td></tr>
+      <tr><th>Slot</th><td>{{ vehicle.slot_no }}</td></tr>
+      <tr><th>Entry time</th><td>{{ vehicle.entry_time|datetime }}</td></tr>
+      <tr><th>Parked for</th><td>{{ details.duration }}</td></tr>
+      <tr><th>Rate</th><td>{{ details.rate|fee }}{% if details.rate > 0 %} per hour{% endif %}</td></tr>
+      <tr><th>Fee if exiting now</th><td>{{ details.fee_now|fee }}</td></tr>
+    </table>
+  </div>
+{% elif plate %}
+  <div class="card">
+    <p class="muted">No vehicle is parked with that plate.</p>
+  </div>
+{% endif %}
+{% endblock %}

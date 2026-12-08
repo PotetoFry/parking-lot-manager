@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Register - Parking Lot Manager{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card">
+    <h1>Create a student account</h1>
+    <p class="muted">Use your name and student number so the gate log makes sense.</p>
+
+    <form method="post" action="{{ url_for('register_page') }}">
+      <div class="field">
+        <label for="name">Full name</label>
+        <input type="text" id="name" name="name" maxlength="40" required>
+      </div>
+
+      <div class="field">
+        <label for="username">Student number (username)</label>
+        <input type="text" id="username" name="username" maxlength="20" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Password (at least 6 characters)</label>
+        <input type="password" id="password" name="password" minlength="6" required>
+      </div>
+
+      <div class="field">
+        <label for="confirm">Confirm password</label>
+        <input type="password" id="confirm" name="confirm" minlength="6" required>
+      </div>
+
+      <button type="submit" class="btn">Create account</button>
+    </form>
+
+    <p class="small" style="margin-top:14px">
+      Already registered? <a href="{{ url_for('login_page') }}">Log in</a>.
+    </p>
+  </div>
+</div>
+{% endblock %}

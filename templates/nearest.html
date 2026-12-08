@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Find parking - Parking Lot Manager{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='leaflet/leaflet.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<h1>Find a free parking slot</h1>
+<p class="muted">
+  Pick where you are coming from. The system walks the campus roads with
+  Dijkstra's algorithm and stops at the first lot with a free slot that accepts
+  your vehicle.
+</p>
+
+<div class="card">
+  <form method="get" action="{{ url_for('nearest_page') }}" class="inline-form">
+    <label for="start">Starting lot</label>
+    <select id="start" name="start">
+      {% for lot in lots %}
+        <option value="{{ lot.lot_id }}" {% if lot.lot_id == start %}selected{% endif %}>
+          {{ lot.name }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <label for="vehicle_type">Vehicle</label>
+    <select id="vehicle_type" name="vehicle_type">
+      {% for type in types %}
+        <option value="{{ type }}" {% if type == vehicle_type %}selected{% endif %}>{{ type }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn">Find nearest slot</button>
+  </form>
+</div>
+
+{% if result %}
+  <div class="card result-card">
+    <h2>{{ result.lot.name }}</h2>
+    <p class="result-line">
+      <strong>{{ result.distance }} m</strong>
+      along the roads from
+      {% if start_lot %}{{ start_lot.name }}{% else %}{{ start }}{% endif %}
+    </p>
+
+    <p>Path: <strong>{{ path_names|join(" &rarr; ")|safe }}</strong></p>
+
+    <p class="muted">
+      {{ result.lot.free_count() }} free of {{ result.lot.capacity }} slots
+      &middot; {{ result.lot.rates[vehicle_type]|fee }}{% if result.lot.rates[vehicle_type] > 0 %} per hour{% endif %}
+      {% if result.distance == 0 %}
+        &middot; this lot already has free slots
+      {% endif %}
+    </p>
+  </div>
+{% endif %}
+
+<div class="card">
+  <h2>Lots open to {{ vehicle_type }}s</h2>
+  {% if free_lots %}
+    <table class="table">
+      <tr>
+        <th>Lot</th>
+        <th>Free slots</th>
+        <th>Rate</th>
+        <th>Accepts</th>
+      </tr>
+      {% for item in free_lots %}
+        <tr>
+          <td><a href="{{ url_for('map_page', lot=item.lot.lot_id) }}">{{ item.lot.name }}</a></td>
+          <td>{{ item.lot.free_count() }} / {{ item.lot.capacity }}</td>
+          <td>{{ item.lot.rates[vehicle_type]|fee }}{% if item.lot.rates[vehicle_type] > 0 %} / hour{% endif %}</td>
+          <td>{{ item.lot.allows|join(", ") }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="muted">No lot currently has a free slot for a {{ vehicle_type }}.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  {% include "_map.html" %}
+</div>
+{% endblock %}

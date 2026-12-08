@@ -1,0 +1,13 @@
+<div class="map-wrap">
+  <div id="campus-map"></div>
+</div>
+
+<script id="map-data" type="application/json">{{ map_data|tojson }}</script>
+
+<div class="legend">
+  <span><span class="legend-box slot-free"></span> Free slots</span>
+  <span><span class="legend-box slot-warn"></span> Almost full</span>
+  <span><span class="legend-box slot-taken"></span> Full</span>
+  <span><span class="legend-dot"></span> Gate / landmark</span>
+  <span class="muted">CvSU Main campus map &middot; tap a tag for details</span>
+</div>

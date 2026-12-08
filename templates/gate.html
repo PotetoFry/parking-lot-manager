@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Gate - Parking Lot Manager{% endblock %}
+
+{% block content %}
+<h1>Gate / kiosk</h1>
+<p class="muted">This page stands in for the gate computer at the Main Gate.</p>
+
+<div class="grid two">
+  <div class="card">
+    <h2>Vehicle entry</h2>
+    <form method="post" action="{{ url_for('gate_enter') }}">
+      <div class="field">
+        <label for="plate">Plate number</label>
+        <input type="text" id="plate" name="plate" placeholder="ABC 1234" maxlength="12" required>
+      </div>
+
+      <div class="field">
+        <label for="vehicle_type">Vehicle type</label>
+        <select id="vehicle_type" name="vehicle_type">
+          {% for type in types %}
+            <option value="{{ type }}">{{ type }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="lot_id">Lot</label>
+        <select id="lot_id" name="lot_id">
+          {% for lot in lots %}
+            <option value="{{ lot.lot_id }}">
+              {{ lot.name }} &mdash; {{ lot.free_count() }} free ({{ lot.allows|join(", ") }})
+              &mdash; {% if lot.is_paid() %}paid{% else %}free{% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="btn">Park vehicle</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Vehicle exit</h2>
+    <form method="post" action="{{ url_for('gate_exit') }}">
+      <div class="field">
+        <label for="exit_plate">Plate number</label>
+        <input type="text" id="exit_plate" name="plate" placeholder="ABC 1234" maxlength="12" required>
+      </div>
+
+      <button type="submit" class="btn">Record exit</button>
+    </form>
+
+    <p class="muted small">
+      Campus lots are free. Only Mall Parking charges: fee = hourly rate of the
+      vehicle type x hours parked (rounded up, minimum 1 hour).
+    </p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Activity log</h2>
+  {% if log %}
+    <ul class="log">
+      {% for entry in log %}
+        <li class="{{ entry.kind }}">
+          <span class="muted">{{ entry.time|clock }}</span>
+          {{ entry.text }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No activity yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Trace - Parking Lot Manager{% endblock %}
+
+{% block content %}
+<h1>Operation trace</h1>
+<p class="muted">
+  This is section 12.1 of the proposal. Every step runs on a fresh Lot A with 3 slots,
+  so the state columns show exactly what changes after each operation.
+</p>
+
+<div class="card">
+  <table class="table trace-table">
+    <tr>
+      <th>Step</th>
+      <th>Operation</th>
+      <th>Input</th>
+      <th>Heap</th>
+      <th>Slot array</th>
+      <th>Hash table</th>
+      <th>Result</th>
+    </tr>
+    {% for step in steps %}
+      <tr>
+        <td>{{ step.n }}</td>
+        <td>{{ step.operation }}</td>
+        <td>{{ step.argument }}</td>
+        <td><code>[{{ step.state.heap|join(", ") }}]</code></td>
+        <td><code>[{{ step.state.status|join(", ") }}]</code></td>
+        <td>
+          {% if step.state.hash %}
+            {% for row in step.state.hash %}
+              <div><code>{{ row }}</code></div>
+            {% endfor %}
+          {% else %}
+            <span class="muted">empty</span>
+          {% endif %}
+        </td>
+        <td>{{ step.result }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>What the trace proves</h2>
+  <ul class="plain">
+    <li>Slot 1, then 2, then 3 are taken because the heap always returns the smallest free slot.</li>
+    <li>The duplicate plate and the full lot change nothing: the array, heap and hash stay the same.</li>
+    <li>After ABC 1234 leaves, slot 1 goes back into the heap and is reused by the next vehicle.</li>
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Reports - Parking Lot Manager{% endblock %}
+
+{% block content %}
+<h1>Parked vehicle report</h1>
+
+<div class="card">
+  <div class="tabs">
+    <a href="{{ url_for('reports_page', key='entry') }}"
+       class="tab {% if sort_key == 'entry' %}tab-active{% endif %}">By entry time</a>
+    <a href="{{ url_for('reports_page', key='duration') }}"
+       class="tab {% if sort_key == 'duration' %}tab-active{% endif %}">By duration</a>
+  </div>
+
+  <p class="muted small">Sorted with our own merge sort (O(n log n)).</p>
+
+  {% if rows %}
+    <table class="table">
+      <tr>
+        <th>#</th>
+        <th>Plate</th>
+        <th>Type</th>
+        <th>Lot</th>
+        <th>Slot</th>
+        <th>Entry time</th>
+        <th>Duration</th>
+      </tr>
+      {% for row in rows %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ row.vehicle.plate }}</td>
+          <td>{{ row.vehicle.vehicle_type }}</td>
+          <td>{{ row.vehicle.lot_id }}</td>
+          <td>{{ row.vehicle.slot_no }}</td>
+          <td>{{ row.vehicle.entry_time|clock }}</td>
+          <td>{{ row.duration }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="muted">No vehicles are parked right now, so the list is empty.</p>
+  {% endif %}
+</div>
+{% endblock %}

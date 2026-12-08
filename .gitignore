@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Runtime state: both are recreated automatically on first run.
+data.json
+users.json

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Structures - Parking Lot Manager{% endblock %}
+
+{% block content %}
+<h1>Inside the data structures</h1>
+<p class="muted">This page shows the actual arrays and buckets the program is using right now.</p>
+
+<div class="card">
+  <h2>Hash table of parked vehicles</h2>
+  <p>
+    {{ hash_table.count }} records in {{ hash_table.capacity }} buckets.
+    Load factor: {{ "%.2f"|format(hash_table.load_factor()) }}
+  </p>
+
+  <table class="table mono">
+    <tr>
+      <th>Bucket</th>
+      <th>Chain</th>
+    </tr>
+    {% for bucket in hash_table.bucket_keys() %}
+      <tr>
+        <td>{{ loop.index0 }}</td>
+        <td>
+          {% if bucket %}
+            {{ bucket|join(" -> ") }}
+          {% else %}
+            (empty)
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<h2>Per-lot heap and slot array</h2>
+
+<div class="grid two">
+  {% for lot in lots %}
+    <div class="card">
+      <h3>{{ lot.name }}</h3>
+      <p class="small">
+        Free-slot heap: <code>[{{ lot.free_slots.items()|join(", ") }}]</code>
+      </p>
+      <p class="small">
+        Slot array: <code>[{{ lot.status[1:]|join(", ") }}]</code>
+      </p>
+      <p class="small muted">0 = free, 1 = taken. Heap size = free slot count.</p>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>Graph adjacency list</h2>
+  <table class="table mono">
+    <tr>
+      <th>Lot</th>
+      <th>Neighbors (distance)</th>
+    </tr>
+    {% for row in adjacency %}
+      <tr>
+        <td>{{ row.lot_id }}</td>
+        <td>{{ row.neighbors }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h3>Roads</h3>
+  <table class="table mono">
+    <tr>
+      <th>From</th>
+      <th>To</th>
+      <th>Distance</th>
+    </tr>
+    {% for edge in edges %}
+      <tr>
+        <td>{{ edge[0] }}</td>
+        <td>{{ edge[1] }}</td>
+        <td>{{ edge[2] }} m</td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

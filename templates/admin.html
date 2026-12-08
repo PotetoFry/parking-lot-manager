@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Admin - Parking Lot Manager{% endblock %}
+
+{% block content %}
+<h1>Lot owner</h1>
+<p class="muted">Set up the parking lots, the campus roads and the fee rates.</p>
+
+<div class="grid two">
+  <div class="card">
+    <h2>Add a parking lot</h2>
+    <form method="post" action="{{ url_for('admin_add_lot') }}">
+      <div class="field">
+        <label for="lot_id">Lot id</label>
+        <input type="text" id="lot_id" name="lot_id" placeholder="HOSTEL" maxlength="8" required>
+      </div>
+
+      <div class="field">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" placeholder="Hostel Lot" maxlength="28">
+      </div>
+
+      <div class="field">
+        <label for="capacity">Slots (1 to 60)</label>
+        <input type="number" id="capacity" name="capacity" value="6" min="1" max="60" required>
+      </div>
+
+      <div class="field">
+        <label>Vehicles allowed</label>
+        {% for type in types %}
+          <label class="check">
+            <input type="checkbox" name="allows" value="{{ type }}" checked> {{ type }}
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="lat">Latitude</label>
+          <input type="number" id="lat" name="lat" value="14.1979" step="0.000001" required>
+        </div>
+        <div class="field">
+          <label for="lon">Longitude</label>
+          <input type="number" id="lon" name="lon" value="120.8809" step="0.000001" required>
+        </div>
+      </div>
+
+      <p class="muted small">
+        Right-click the spot on Google Maps and copy the two numbers.
+      </p>
+
+      <button type="submit" class="btn">Add lot</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Add a road</h2>
+    <form method="post" action="{{ url_for('admin_add_road') }}">
+      <div class="field">
+        <label for="lot_a">From</label>
+        <select id="lot_a" name="lot_a">
+          {% for lot in lots %}
+            <option value="{{ lot.lot_id }}">{{ lot.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="lot_b">To</label>
+        <select id="lot_b" name="lot_b">
+          {% for lot in lots %}
+            <option value="{{ lot.lot_id }}">{{ lot.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="distance">Distance in meters</label>
+        <input type="number" id="distance" name="distance" value="150" min="1" required>
+      </div>
+
+      <button type="submit" class="btn">Add road</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Lots and fee rates</h2>
+  <p class="muted">A rate of 0 means the lot is free. Only Mall Parking charges.</p>
+  <table class="table">
+    <tr>
+      <th>Lot</th>
+      <th>Slots</th>
+      <th>Accepts</th>
+      <th>Rates per hour</th>
+    </tr>
+    {% for lot in lots %}
+      <tr>
+        <td>
+          {{ lot.name }}
+          <div class="muted small">{% if lot.is_paid() %}paid{% else %}free{% endif %}</div>
+        </td>
+        <td>{{ lot.free_count() }} / {{ lot.capacity }}</td>
+        <td>{{ lot.allows|join(", ") }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin_rates') }}" class="rate-form">
+            <input type="hidden" name="lot_id" value="{{ lot.lot_id }}">
+            {% for type in lot.rates %}
+              <label>
+                {{ type }}
+                <input type="number" name="rate_{{ type }}" value="{{ lot.rates[type] }}" min="0">
+              </label>
+            {% endfor %}
+            <button type="submit" class="btn small">Save</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Demo data</h2>
+  <p class="muted">
+    Reset puts back the six CvSU lots, the campus roads and the parked vehicles.
+  </p>
+
+  <form method="post" action="{{ url_for('admin_clear') }}" class="inline-form">
+    <button type="submit" class="btn secondary">Remove all vehicles</button>
+  </form>
+
+  <form method="post" action="{{ url_for('admin_reset') }}" class="inline-form">
+    <button type="submit" class="btn secondary">Reset demo data</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Map - Parking Lot Manager{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='leaflet/leaflet.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<h1>CvSU parking map</h1>
+<p class="muted">Drag to move, scroll or pinch to zoom. Tap a lot for details.</p>
+
+<div class="cta">
+  <div>
+    <strong>Looking for a slot?</strong>
+    <span class="muted">Find the nearest lot with space for your vehicle.</span>
+  </div>
+  <a href="{{ url_for('nearest_page') }}" class="btn">Find parking</a>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-value">{{ stats.lots }}</div>
+    <div class="stat-label">Lots</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value">{{ stats.free }}</div>
+    <div class="stat-label">Free slots</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value">{{ stats.parked }}</div>
+    <div class="stat-label">Parked vehicles</div>
+  </div>
+</div>
+
+<div class="card">
+  {% include "_map.html" %}
+</div>
+
+{% if lot_info %}
+  <div class="card">
+    <h2>{{ lot_info.lot.name }}</h2>
+    <p class="muted">
+      {{ lot_info.lot.free_count() }} free of {{ lot_info.lot.capacity }} slots
+      &middot; {{ lot_info.allows }}
+      &middot; {% if lot_info.lot.is_paid() %}paid parking{% else %}free parking{% endif %}
+    </p>
+
+    <div class="slot-grid">
+      {% for number in range(1, lot_info.lot.capacity + 1) %}
+        <span class="slot-chip {% if lot_info.lot.status[number] == 1 %}taken{% else %}free{% endif %}">
+          {{ number }}
+        </span>
+      {% endfor %}
+    </div>
+
+    <table class="table">
+      <tr>
+        <th>Vehicle type</th>
+        <th>Rate per hour</th>
+      </tr>
+      {% for type in lot_info.lot.rates %}
+        <tr>
+          <td>{{ type }}</td>
+          <td>{{ lot_info.lot.rates[type]|fee }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+
+    <h3>Parked vehicles</h3>
+    {% if lot_info.parked %}
+      <table class="table">
+        <tr>
+          <th>Slot</th>
+          <th>Plate</th>
+          <th>Type</th>
+          <th>Entry time</th>
+        </tr>
+        {% for vehicle in lot_info.parked %}
+          <tr>
+            <td>{{ vehicle.slot_no }}</td>
+            <td>{{ vehicle.plate }}</td>
+            <td>{{ vehicle.vehicle_type }}</td>
+            <td>{{ vehicle.entry_time|clock }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="muted">No vehicles in this lot.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% if log %}
+  <div class="card">
+    <h2>Recent activity</h2>
+    <ul class="log">
+      {% for entry in log %}
+        <li class="{{ entry.kind }}">
+          <span class="muted">{{ entry.time|clock }}</span>
+          {{ entry.text }}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

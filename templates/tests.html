@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Tests - Parking Lot Manager{% endblock %}
+
+{% block content %}
+<h1>Test cases</h1>
+<p class="muted">
+  TC-01 to TC-11 from section 13 of the proposal. Every test runs on a fresh
+  system, so the results do not depend on the current data.
+</p>
+
+<div class="card">
+  <form method="get" action="{{ url_for('tests_page') }}">
+    <input type="hidden" name="run" value="1">
+    <button type="submit" class="btn">Run all 11 tests</button>
+  </form>
+
+  {% if results %}
+    <div class="summary">
+      <strong>{{ passed }} / {{ total }}</strong> tests passed
+    </div>
+
+    <table class="table">
+      <tr>
+        <th>ID</th>
+        <th>Requirement</th>
+        <th>Test</th>
+        <th>Expected</th>
+        <th>Actual</th>
+        <th>Result</th>
+      </tr>
+      {% for item in results %}
+        <tr>
+          <td>{{ item.id }}</td>
+          <td>{{ item.fr }}</td>
+          <td>{{ item.title }}</td>
+          <td>{{ item.expected }}</td>
+          <td>{{ item.actual }}</td>
+          <td>
+            {% if item.passed %}
+              <span class="badge pass">PASS</span>
+            {% else %}
+              <span class="badge fail">FAIL</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+</div>
+{% endblock %}

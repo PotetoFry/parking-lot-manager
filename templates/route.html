@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Route - Parking Lot Manager{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='leaflet/leaflet.css') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='leaflet/leaflet.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<h1>Route between two lots</h1>
+<p class="muted">
+  Pick a starting lot and a destination. The route follows the campus roads and
+  is measured along them, not as a straight line.
+</p>
+
+<div class="card">
+  <form method="get" action="{{ url_for('route_page') }}" class="inline-form">
+    <label for="from">From</label>
+    <select id="from" name="from">
+      {% for lot in lots %}
+        <option value="{{ lot.lot_id }}" {% if lot.lot_id == start %}selected{% endif %}>
+          {{ lot.name }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <label for="to">To</label>
+    <select id="to" name="to">
+      {% for lot in lots %}
+        <option value="{{ lot.lot_id }}" {% if lot.lot_id == end %}selected{% endif %}>
+          {{ lot.name }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn">Show route</button>
+  </form>
+</div>
+
+{% if result %}
+  <div class="card result-card">
+    <h2>{{ path_names[0] }} &rarr; {{ path_names[-1] }}</h2>
+    <p class="result-line"><strong>{{ result.distance }} m</strong> along the campus roads</p>
+    <p>Path: <strong>{{ path_names|join(" &rarr; ")|safe }}</strong></p>
+  </div>
+{% endif %}
+
+<div class="card">
+  {% include "_map.html" %}
+</div>
+{% endblock %}
