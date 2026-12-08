@@ -216,8 +216,8 @@ BUILDINGS = [
         "points": [(72.1, 87.2), (89.7, 95), (102.5, 65.8), (84.9, 58.1)],
     },
     {
-        "name": "College of Arts and Sciences (CAS)",
-        "label": "CAS",
+        "name": "College of Nursing (CON)",
+        "label": "Nursing",
         "x": 25.9, "y": 48.6,
         "lat": 14.19834, "lon": 120.88124,
         "w": 46.6, "h": 43.4,
@@ -423,8 +423,8 @@ BUILDINGS = [
         "points": [(-49, 207.5), (-28.3, 210.7), (-23, 176.9), (-43.6, 173.6)],
     },
     {
-        "name": "College of Nursing (CON)",
-        "label": "Nursing",
+        "name": "College of Arts and Sciences (CAS)",
+        "label": "CAS",
         "x": 0.9, "y": 117.9,
         "lat": 14.198967, "lon": 120.881008,
         "w": 56.6, "h": 35.8,
